@@ -129,18 +129,25 @@ pub fn builtin_function<NumericTypes: EvalexprNumericTypes>(
             let mut min_int = NumericTypes::Int::MAX;
             let mut min_float = NumericTypes::Float::MAX;
             debug_assert!(min_float.is_infinite());
+            let mut has_int = false;
+            let mut has_float = false;
 
             for argument in arguments {
                 if let Value::Float(float) = argument {
                     min_float = min_float.min(&float);
+                    has_float = true;
                 } else if let Value::Int(int) = argument {
                     min_int = min_int.min(int);
+                    has_int = true;
                 } else {
                     return Err(EvalexprError::expected_number(argument));
                 }
             }
 
-            if (NumericTypes::int_as_float(&min_int)) < min_float {
+            // Only consider the int candidate if an int argument was actually seen,
+            // otherwise the untouched `min_int` sentinel (Int::MAX) could win over a
+            // float minimum that is larger than Int::MAX when cast to float.
+            if has_int && (!has_float || NumericTypes::int_as_float(&min_int) < min_float) {
                 Ok(Value::Int(min_int))
             } else {
                 Ok(Value::Float(min_float))
@@ -151,18 +158,25 @@ pub fn builtin_function<NumericTypes: EvalexprNumericTypes>(
             let mut max_int = NumericTypes::Int::MIN;
             let mut max_float = NumericTypes::Float::MIN;
             debug_assert!(max_float.is_infinite());
+            let mut has_int = false;
+            let mut has_float = false;
 
             for argument in arguments {
                 if let Value::Float(float) = argument {
                     max_float = max_float.max(&float);
+                    has_float = true;
                 } else if let Value::Int(int) = argument {
                     max_int = max_int.max(int);
+                    has_int = true;
                 } else {
                     return Err(EvalexprError::expected_number(argument));
                 }
             }
 
-            if (NumericTypes::int_as_float(&max_int)) > max_float {
+            // Only consider the int candidate if an int argument was actually seen,
+            // otherwise the untouched `max_int` sentinel (Int::MIN) could win over a
+            // float maximum that is smaller than Int::MIN when cast to float.
+            if has_int && (!has_float || NumericTypes::int_as_float(&max_int) > max_float) {
                 Ok(Value::Int(max_int))
             } else {
                 Ok(Value::Float(max_float))
