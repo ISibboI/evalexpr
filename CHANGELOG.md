@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### Fixed
+
+ * `min` and `max` no longer return the internal integer sentinel (`Int::MAX` / `Int::MIN`) when all arguments are floats whose minimum/maximum lies outside the integer range
+
 ## [14.0.0](https://github.com/ISibboI/evalexpr/compare/13.1.0...14.0.0) - 2026-11-21
 
 ### Changed

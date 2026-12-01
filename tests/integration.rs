@@ -424,6 +424,15 @@ fn test_builtin_functions() {
     assert_eq!(eval("typeof()"), Ok(Value::String("empty".into())));
     assert_eq!(eval("min(4.0, 3)"), Ok(Value::Int(3)));
     assert_eq!(eval("max(4.0, 3)"), Ok(Value::Float(4.0)));
+    // Float-only arguments must not be beaten by the untouched int sentinel,
+    // even when every float is larger (min) or smaller (max) than the int range.
+    assert_eq!(eval("min(1e19, 2e19)"), Ok(Value::Float(1e19)));
+    assert_eq!(eval("max(1e19, 2e19)"), Ok(Value::Float(2e19)));
+    assert_eq!(eval("max(-1e19, -2e19)"), Ok(Value::Float(-1e19)));
+    assert_eq!(eval("min(-1e19, -2e19)"), Ok(Value::Float(-2e19)));
+    // Mixing an in-range int with out-of-range floats still works.
+    assert_eq!(eval("min(5, 1e19)"), Ok(Value::Int(5)));
+    assert_eq!(eval("max(5, 1e19)"), Ok(Value::Float(1e19)));
     assert_eq!(eval("len(\"foobar\")"), Ok(Value::Int(6)));
     assert_eq!(eval("len(\"a\", \"b\")"), Ok(Value::Int(2)));
     assert_eq!(eval("len(\"ä\")"), Ok(Value::Int(1)));
